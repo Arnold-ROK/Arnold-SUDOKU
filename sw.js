@@ -1,4 +1,4 @@
-const CACHE = 'ryk-sudoku-v5';
+const CACHE = 'ryk-sudoku-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -9,14 +9,17 @@ const ASSETS = [
   './icon-maskable-512.png'
 ];
 
+// Fetch fresh copies (not the browser's short-term cache) so a new version is complete.
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => c.addAll(ASSETS))
+      .then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
 
+// Remove the old version and take over open games right away; the page itself
+// then reloads once (see index.html) so the new version shows on the first launch.
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
