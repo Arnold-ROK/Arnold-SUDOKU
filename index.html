@@ -130,6 +130,12 @@
   #newGame{padding:8px 16px;border-radius:4px;background:transparent;
     border:1px solid var(--line);color:var(--dim);font-size:12.5px}
 
+  #spread{display:flex;gap:8px;margin-top:14px}
+  #spread button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 6px;min-height:44px;border-radius:4px;background:var(--panel);
+    border:1px solid var(--amber);color:var(--paper);font-size:13px;font-weight:600;line-height:1.25}
+  #spread .ic{font-size:16px;line-height:1}
+  #spread .tx{overflow-wrap:anywhere}
   #records{margin-top:26px}
   .recHead{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;
     padding-bottom:6px;border-bottom:1px solid var(--line)}
@@ -164,6 +170,12 @@
   #helpBody dl{margin:0}
   #helpBody dt{margin-top:9px;font-weight:600}
   #helpBody dd{margin:1px 0 0;color:#C9D2E4}
+  #helpBody .note{margin:12px 0 4px;padding:10px 12px;border-left:3px solid var(--amber);
+    background:var(--panel);border-radius:0 4px 4px 0}
+  #helpBody .ver{margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line);
+    color:var(--dim);font-size:12px;text-align:center}
+  #helpBody .url{display:block;margin:12px 0;padding:12px;background:var(--paper);color:var(--given);
+    border-radius:4px;font-size:14px;word-break:break-all;-webkit-user-select:all;user-select:all}
 </style>
 </head>
 <body>
@@ -220,6 +232,11 @@
     <button id="newGame"></button>
   </div>
 
+  <div id="spread">
+    <button id="installBtn" type="button"><span class="ic" aria-hidden="true">📲</span><span class="tx"></span></button>
+    <button id="shareBtn" type="button"><span class="ic" aria-hidden="true">📤</span><span class="tx"></span></button>
+  </div>
+
   <div id="records">
     <div class="recHead"><span id="recTitle"></span><span id="recTotal"></span></div>
     <div class="recCols"><span id="colDiff"></span><span id="colSolved"></span><span id="colBest"></span><span id="colWorst"></span></div>
@@ -265,6 +282,20 @@ const I18N = {
     records:'기록', total:'총 {n}판', colDiff:'난이도', colSolved:'푼 횟수', colBest:'최단', colWorst:'최장',
     reset:'기록 전체 지우기', resetConfirm:'저장된 기록을 모두 지울까요? 되돌릴 수 없습니다.',
     help:'사용 설명', close:'닫기', language:'언어',
+    install:'앱으로 설치', share:'친구에게 공유', installTitle:'앱으로 설치하기',
+    installIntro:'홈 화면에 설치하면 아이콘을 눌러 바로 시작하고, 인터넷 없이도 즐길 수 있습니다.',
+    installThis:'지금 쓰는 기기', installOther:'다른 기기',
+    inApp:'카카오톡 같은 앱 안에서 열었다면, 먼저 그 앱의 메뉴에서 "다른 브라우저로 열기"를 눌러 Safari나 Chrome으로 열어 주세요.',
+    installDone:'설치되었습니다. 홈 화면의 아이콘으로 실행하세요.',
+    copied:'게임 주소를 복사했습니다. 메시지 창에 붙여넣어 보내세요.',
+    shareTitle:'친구에게 공유', shareManual:'아래 주소를 길게 눌러 복사한 뒤 보내 주세요.',
+    shareText:'RYK SUDOKU — 홈 화면에 설치하면 인터넷 없이도 즐길 수 있는 스도쿠입니다.',
+    whatsNew:'새로워진 점', verLabel:'버전 {v}', versionLine:'RYK SUDOKU 버전 {v}',
+    changes:[
+      ['1.2','앱으로 설치 버튼과 친구에게 공유 버튼을 추가했습니다. 사용 설명에 버전과 새로워진 점을 표시합니다.'],
+      ['1.1','퍼즐 완성 축하 폭죽, 7개 언어 선택, 언어별 사용 설명을 추가했습니다. 다른 앱으로 넘어가면 시간이 자동으로 멈추고, 힌트를 쓴 판의 완성 문구를 더 분명하게 바꿨습니다.'],
+      ['1.0','첫 공개: 4단계 난이도, 메모·힌트·되돌리기·지우기, 난이도별 기록, 이어 풀기, 인터넷 없이 실행.'],
+    ],
     helpDoc:[
       {h:'게임 소개', p:'RYK SUDOKU는 난이도 선택, 시간 기록, 메모와 힌트를 갖춘 스도쿠입니다. 답이 하나뿐인 퍼즐만 출제하며, 한 번 열어 두면 인터넷 없이도 즐길 수 있습니다.'},
       {h:'규칙', p:'가로줄, 세로줄, 3×3 박스마다 1부터 9까지의 숫자가 한 번씩만 들어가도록 빈칸을 모두 채우세요. 퍼즐을 완성하면 축하 폭죽이 터집니다.'},
@@ -277,6 +308,7 @@ const I18N = {
         ['↺ 되돌리기 · ⌫ 지우기','직전 입력을 취소하거나 선택한 칸을 비웁니다.'],
         ['녹색 표시','가로줄, 세로줄, 박스가 1~9로 정확히 채워지면 그 칸들이 녹색으로 바뀝니다.'],
         ['PC 단축키','숫자키 1~9 입력, Backspace 지우기, 방향키 이동, H 힌트, N 메모.'],
+        ['📲 앱으로 설치 · 📤 친구에게 공유','홈 화면에 앱 아이콘으로 설치하거나, 카카오톡·문자 등으로 게임 주소를 바로 보냅니다. 앱으로 실행 중이면 설치 버튼은 보이지 않습니다.'],
       ]},
       {h:'기록과 저장', items:[
         ['기록','난이도별 푼 횟수와 최단·최장 시간을 보여 줍니다. 힌트를 쓴 판은 푼 횟수에만 더해집니다.'],
@@ -285,7 +317,7 @@ const I18N = {
         ['기록이 사라지는 경우','앱 삭제, 사이트 데이터 삭제, 시크릿 모드 사용 시 사라집니다. 아이폰에서는 수 주 이상 열지 않으면 데이터가 정리될 수 있습니다.'],
         ['언어','화면 위 메뉴에서 언제든 바꿀 수 있으며, 풀던 판과 기록은 그대로 유지됩니다.'],
       ]},
-      {h:'설치 방법', p:'설치하지 않고 브라우저에서 그대로 즐겨도 됩니다.', items:[
+      {h:'설치 방법', p:'화면 아래 📲 앱으로 설치 버튼을 누르는 것이 가장 쉽습니다. 직접 설치하려면 아래 방법을 따르세요. 설치하지 않고 브라우저에서 그대로 즐겨도 됩니다.', items:[
         ['아이폰 · 아이패드','Safari로 게임 주소를 열고, 공유 버튼 → 홈 화면에 추가 → 추가를 누릅니다.'],
         ['안드로이드','Chrome으로 게임 주소를 열고, ⋮ 메뉴 → 앱 설치(또는 홈 화면에 추가) → 설치를 누릅니다.'],
         ['PC','Chrome이나 Edge로 게임 주소를 열고, 주소창 오른쪽의 설치 아이콘 → 설치를 누릅니다.'],
@@ -305,6 +337,20 @@ const I18N = {
     records:'Records', total:'Total {n}', colDiff:'Level', colSolved:'Solved', colBest:'Fastest', colWorst:'Slowest',
     reset:'Clear all records', resetConfirm:'Clear all saved records? This cannot be undone.',
     help:'How to play', close:'Close', language:'Language',
+    install:'Install app', share:'Share with friends', installTitle:'Install as an app',
+    installIntro:'Once installed on your home screen, the game starts with one tap and works without an internet connection.',
+    installThis:'This device', installOther:'Other devices',
+    inApp:'If you opened this inside a messaging app, first use that app’s menu to open the page in Safari or Chrome.',
+    installDone:'Installed. Start the game from the icon on your home screen.',
+    copied:'Game link copied. Paste it into a message to send it.',
+    shareTitle:'Share with friends', shareManual:'Copy the link below and send it.',
+    shareText:'RYK SUDOKU — a Sudoku game you can install on your home screen and play offline.',
+    whatsNew:'What’s new', verLabel:'Version {v}', versionLine:'RYK SUDOKU version {v}',
+    changes:[
+      ['1.2','Added the Install app and Share with friends buttons. The instructions now show the version and what’s new.'],
+      ['1.1','Added celebration fireworks, 7 languages and instructions in each language. The clock now pauses when you switch apps, and the message after a puzzle solved with hints is clearer.'],
+      ['1.0','First release: four difficulty levels, notes, hints, undo and erase, records per level, continue where you left off, and offline play.'],
+    ],
     helpDoc:[
       {h:'About the game', p:'RYK SUDOKU is a Sudoku game with difficulty levels, time records, notes and hints. Every puzzle has exactly one solution, and once opened, the game also works without an internet connection.'},
       {h:'Rules', p:'Fill every empty cell so that each row, column and 3×3 box contains the numbers 1 to 9 exactly once. Complete the puzzle and fireworks will celebrate your win.'},
@@ -317,6 +363,7 @@ const I18N = {
         ['↺ Undo · ⌫ Erase','Cancels your last entry, or clears the selected cell.'],
         ['Green cells','When a row, column or box is correctly filled with 1 to 9, its cells turn green.'],
         ['Keyboard shortcuts','1–9 to enter, Backspace to erase, arrow keys to move, H for hint, N for notes.'],
+        ['📲 Install app · 📤 Share with friends','Install the game as an icon on your home screen, or send the game link by message. The install button is hidden when the game is already running as an app.'],
       ]},
       {h:'Records and saving', items:[
         ['Records','Shows the number of puzzles solved and the fastest and slowest times for each level. Puzzles solved with hints count only toward the number solved.'],
@@ -325,7 +372,7 @@ const I18N = {
         ['When records are lost','Deleting the app, clearing site data or using private browsing removes them. On iPhone, data may be cleared if the app is not opened for several weeks.'],
         ['Language','Change it at any time from the menu at the top. Your puzzle and records are kept.'],
       ]},
-      {h:'How to install', p:'You can also simply play in your browser without installing.', items:[
+      {h:'How to install', p:'The easiest way is the 📲 Install app button below the board. To install manually, follow the steps below. You can also simply play in your browser.', items:[
         ['iPhone · iPad','Open the game address in Safari, then tap Share → Add to Home Screen → Add.'],
         ['Android','Open the game address in Chrome, then tap the ⋮ menu → Install app (or Add to Home screen) → Install.'],
         ['PC','Open the game address in Chrome or Edge, then click the install icon at the right of the address bar → Install.'],
@@ -345,6 +392,20 @@ const I18N = {
     records:'記録', total:'合計 {n} 回', colDiff:'難易度', colSolved:'完成回数', colBest:'最短', colWorst:'最長',
     reset:'記録をすべて消す', resetConfirm:'保存された記録をすべて消しますか？元に戻せません。',
     help:'使い方', close:'閉じる', language:'言語',
+    install:'アプリを入れる', share:'友だちに共有', installTitle:'アプリとして入れる',
+    installIntro:'ホーム画面に入れると、アイコンをタップしてすぐに始められ、インターネットなしでも遊べます。',
+    installThis:'今使っている端末', installOther:'ほかの端末',
+    inApp:'LINEなどのアプリ内で開いている場合は、先にそのアプリのメニューからSafariやChromeで開き直してください。',
+    installDone:'インストールしました。ホーム画面のアイコンから起動してください。',
+    copied:'ゲームのアドレスをコピーしました。メッセージに貼り付けて送ってください。',
+    shareTitle:'友だちに共有', shareManual:'下のアドレスをコピーして送ってください。',
+    shareText:'RYK SUDOKU — ホーム画面に入れればオフラインでも遊べる数独です。',
+    whatsNew:'新しくなった点', verLabel:'バージョン {v}', versionLine:'RYK SUDOKU バージョン {v}',
+    changes:[
+      ['1.2','「アプリを入れる」ボタンと「友だちに共有」ボタンを追加しました。使い方にバージョンと新しくなった点を表示します。'],
+      ['1.1','完成時のお祝い花火、7言語の切り替え、言語ごとの使い方を追加しました。他のアプリに切り替えると時間が自動で止まり、ヒントを使ったパズルの完成メッセージを分かりやすくしました。'],
+      ['1.0','初公開：4段階の難易度、メモ・ヒント・元に戻す・消す、難易度別の記録、続きから再開、オフラインでのプレイ。'],
+    ],
     helpDoc:[
       {h:'ゲームの紹介', p:'RYK SUDOKUは、難易度選択、タイム記録、メモ、ヒントを備えた数独です。答えが一つだけのパズルを出題し、一度開いておけばインターネットなしでも遊べます。'},
       {h:'ルール', p:'縦の列、横の行、3×3のブロックのそれぞれに1から9の数字が一度ずつ入るように、空いているマスをすべて埋めてください。パズルを完成させるとお祝いの花火が上がります。'},
@@ -357,6 +418,7 @@ const I18N = {
         ['↺ 元に戻す · ⌫ 消す','直前の入力を取り消す、または選んだマスを空にします。'],
         ['緑色の表示','行、列、ブロックが1〜9で正しく埋まると、そのマスが緑色になります。'],
         ['キーボード操作','1〜9で入力、Backspaceで消去、矢印キーで移動、Hでヒント、Nでメモ。'],
+        ['📲 アプリを入れる · 📤 友だちに共有','ホーム画面にアイコンとして入れたり、メッセージアプリでゲームのアドレスを送ったりできます。アプリとして起動中は「アプリを入れる」ボタンは表示されません。'],
       ]},
       {h:'記録と保存', items:[
         ['記録','難易度ごとの完成回数と最短・最長タイムを表示します。ヒントを使ったパズルは完成回数にのみ加算されます。'],
@@ -365,7 +427,7 @@ const I18N = {
         ['記録が消える場合','アプリの削除、サイトデータの消去、プライベートブラウズの使用で消えます。iPhoneでは数週間以上開かないとデータが整理されることがあります。'],
         ['言語','画面上部のメニューからいつでも変更できます。解いているパズルと記録はそのまま残ります。'],
       ]},
-      {h:'インストール方法', p:'インストールせずにブラウザでそのまま遊ぶこともできます。', items:[
+      {h:'インストール方法', p:'盤面の下にある 📲 アプリを入れる ボタンを押すのが一番簡単です。手動で入れる場合は下の方法をご覧ください。インストールせずにブラウザで遊ぶこともできます。', items:[
         ['iPhone · iPad','Safariでゲームのアドレスを開き、共有ボタン → ホーム画面に追加 → 追加 を押します。'],
         ['Android','Chromeでゲームのアドレスを開き、⋮メニュー → アプリをインストール（またはホーム画面に追加）→ インストール を押します。'],
         ['PC','ChromeまたはEdgeでゲームのアドレスを開き、アドレスバー右側のインストールアイコン → インストール を押します。'],
@@ -385,6 +447,20 @@ const I18N = {
     records:'记录', total:'共 {n} 局', colDiff:'难度', colSolved:'完成次数', colBest:'最快', colWorst:'最慢',
     reset:'清除全部记录', resetConfirm:'要清除所有已保存的记录吗？此操作无法撤销。',
     help:'使用说明', close:'关闭', language:'语言',
+    install:'安装应用', share:'分享给朋友', installTitle:'安装为应用',
+    installIntro:'安装到主屏幕后，点一下图标即可开始，没有网络也能玩。',
+    installThis:'当前设备', installOther:'其他设备',
+    inApp:'如果是在微信等应用内打开的，请先通过该应用的菜单改用 Safari 或 Chrome 打开。',
+    installDone:'已安装。请从主屏幕上的图标启动。',
+    copied:'已复制游戏地址，粘贴到消息中发送即可。',
+    shareTitle:'分享给朋友', shareManual:'请复制下面的地址并发送。',
+    shareText:'RYK SUDOKU — 安装到主屏幕后无需网络也能玩的数独游戏。',
+    whatsNew:'更新内容', verLabel:'版本 {v}', versionLine:'RYK SUDOKU 版本 {v}',
+    changes:[
+      ['1.2','新增“安装应用”和“分享给朋友”按钮。使用说明中显示版本号和更新内容。'],
+      ['1.1','新增完成谜题时的庆祝烟花、7 种语言切换以及各语言的使用说明。切换到其他应用时时间会自动暂停，使用提示完成后的提示文字也更加清楚。'],
+      ['1.0','首次发布：4 个难度、笔记、提示、撤销和擦除、各难度记录、继续上次进度、离线游玩。'],
+    ],
     helpDoc:[
       {h:'游戏简介', p:'RYK SUDOKU 是一款具备难度选择、时间记录、笔记和提示功能的数独游戏。每道谜题都只有唯一解，打开一次后即可在没有网络的情况下游玩。'},
       {h:'规则', p:'填满所有空格，使每一行、每一列和每个 3×3 宫格中的数字 1 到 9 各出现一次。完成谜题后，会有烟花为你庆祝。'},
@@ -397,6 +473,7 @@ const I18N = {
         ['↺ 撤销 · ⌫ 擦除','取消上一步输入，或清空所选格子。'],
         ['绿色显示','当某行、某列或某宫格被 1 至 9 正确填满时，这些格子会变成绿色。'],
         ['键盘快捷键','1–9 输入，Backspace 擦除，方向键移动，H 提示，N 笔记。'],
+        ['📲 安装应用 · 📤 分享给朋友','将游戏以图标形式安装到主屏幕，或通过聊天应用发送游戏地址。以应用方式运行时，不显示安装按钮。'],
       ]},
       {h:'记录与保存', items:[
         ['记录','显示各难度的完成次数以及最快、最慢时间。使用提示的谜题只计入完成次数。'],
@@ -405,7 +482,7 @@ const I18N = {
         ['记录丢失的情况','删除应用、清除网站数据或使用无痕模式时记录会丢失。在 iPhone 上，如果数周以上未打开，数据可能被清理。'],
         ['语言','可随时通过屏幕顶部的菜单更改，正在解答的谜题和记录都会保留。'],
       ]},
-      {h:'安装方法', p:'也可以不安装，直接在浏览器中游玩。', items:[
+      {h:'安装方法', p:'最简单的方法是点击棋盘下方的 📲 安装应用 按钮。也可以按以下步骤手动安装，或不安装直接在浏览器中游玩。', items:[
         ['iPhone · iPad','用 Safari 打开游戏地址，依次点击分享按钮 → 添加到主屏幕 → 添加。'],
         ['Android','用 Chrome 打开游戏地址，依次点击 ⋮ 菜单 → 安装应用（或添加到主屏幕）→ 安装。'],
         ['PC','用 Chrome 或 Edge 打开游戏地址，点击地址栏右侧的安装图标 → 安装。'],
@@ -425,6 +502,20 @@ const I18N = {
     records:'Registros', total:'Total: {n}', colDiff:'Nivel', colSolved:'Resueltos', colBest:'Más rápido', colWorst:'Más lento',
     reset:'Borrar todos los registros', resetConfirm:'¿Borrar todos los registros guardados? No se puede deshacer.',
     help:'Instrucciones', close:'Cerrar', language:'Idioma',
+    install:'Instalar app', share:'Compartir', installTitle:'Instalar como app',
+    installIntro:'Si lo instalas en tu pantalla de inicio, el juego se abre con un toque y funciona sin conexión a internet.',
+    installThis:'Este dispositivo', installOther:'Otros dispositivos',
+    inApp:'Si lo abriste dentro de una app de mensajería, primero usa el menú de esa app para abrir la página en Safari o Chrome.',
+    installDone:'Instalado. Abre el juego desde el icono de tu pantalla de inicio.',
+    copied:'Enlace del juego copiado. Pégalo en un mensaje para enviarlo.',
+    shareTitle:'Compartir con amigos', shareManual:'Copia el enlace de abajo y envíalo.',
+    shareText:'RYK SUDOKU — un sudoku que puedes instalar en tu pantalla de inicio y jugar sin conexión.',
+    whatsNew:'Novedades', verLabel:'Versión {v}', versionLine:'RYK SUDOKU versión {v}',
+    changes:[
+      ['1.2','Se añadieron los botones Instalar app y Compartir. Las instrucciones ahora muestran la versión y las novedades.'],
+      ['1.1','Se añadieron fuegos artificiales de celebración, 7 idiomas e instrucciones en cada idioma. El tiempo se pausa al cambiar de aplicación y el mensaje al terminar con pistas es más claro.'],
+      ['1.0','Primera versión: cuatro niveles de dificultad, notas, pistas, deshacer y borrar, registros por nivel, continuar la partida y juego sin conexión.'],
+    ],
     helpDoc:[
       {h:'Sobre el juego', p:'RYK SUDOKU es un sudoku con niveles de dificultad, registro de tiempos, notas y pistas. Cada sudoku tiene una única solución y, una vez abierto, el juego también funciona sin conexión a internet.'},
       {h:'Reglas', p:'Rellena todas las casillas vacías para que cada fila, columna y caja de 3×3 contenga los números del 1 al 9 una sola vez. Al completar el sudoku, unos fuegos artificiales celebrarán tu victoria.'},
@@ -437,6 +528,7 @@ const I18N = {
         ['↺ Deshacer · ⌫ Borrar','Cancela tu última entrada o vacía la casilla seleccionada.'],
         ['Casillas verdes','Cuando una fila, columna o caja se completa correctamente del 1 al 9, sus casillas se vuelven verdes.'],
         ['Atajos de teclado','1–9 para escribir, Retroceso para borrar, flechas para moverte, H para pista, N para notas.'],
+        ['📲 Instalar app · 📤 Compartir','Instala el juego como icono en tu pantalla de inicio o envía el enlace por mensaje. El botón de instalar se oculta si el juego ya se ejecuta como app.'],
       ]},
       {h:'Registros y guardado', items:[
         ['Registros','Muestra los sudokus resueltos y los tiempos más rápido y más lento de cada nivel. Los resueltos con pistas solo suman al número de resueltos.'],
@@ -445,7 +537,7 @@ const I18N = {
         ['Cuándo se pierden','Se borran al eliminar la aplicación, borrar los datos del sitio o usar la navegación privada. En iPhone, los datos pueden borrarse si no abres la aplicación durante varias semanas.'],
         ['Idioma','Cámbialo cuando quieras desde el menú superior. Tu partida y tus registros se conservan.'],
       ]},
-      {h:'Cómo instalar', p:'También puedes jugar directamente en el navegador sin instalar nada.', items:[
+      {h:'Cómo instalar', p:'Lo más fácil es tocar el botón 📲 Instalar app debajo del tablero. Para instalarlo a mano, sigue estos pasos. También puedes jugar directamente en el navegador.', items:[
         ['iPhone · iPad','Abre la dirección del juego en Safari y toca Compartir → Añadir a pantalla de inicio → Añadir.'],
         ['Android','Abre la dirección del juego en Chrome y toca el menú ⋮ → Instalar aplicación (o Añadir a pantalla de inicio) → Instalar.'],
         ['PC','Abre la dirección del juego en Chrome o Edge y haz clic en el icono de instalación a la derecha de la barra de direcciones → Instalar.'],
@@ -465,6 +557,20 @@ const I18N = {
     records:'Records', total:'Total : {n}', colDiff:'Niveau', colSolved:'Résolues', colBest:'Plus rapide', colWorst:'Plus lent',
     reset:'Effacer tous les records', resetConfirm:'Effacer tous les records enregistrés ? Cette action est irréversible.',
     help:'Mode d’emploi', close:'Fermer', language:'Langue',
+    install:'Installer l’app', share:'Partager', installTitle:'Installer comme une app',
+    installIntro:'Une fois installé sur l’écran d’accueil, le jeu s’ouvre d’un seul geste et fonctionne sans connexion internet.',
+    installThis:'Cet appareil', installOther:'Autres appareils',
+    inApp:'Si vous l’avez ouvert dans une application de messagerie, utilisez d’abord son menu pour ouvrir la page dans Safari ou Chrome.',
+    installDone:'Installé. Lancez le jeu depuis l’icône de l’écran d’accueil.',
+    copied:'Lien du jeu copié. Collez-le dans un message pour l’envoyer.',
+    shareTitle:'Partager avec des amis', shareManual:'Copiez le lien ci-dessous et envoyez-le.',
+    shareText:'RYK SUDOKU — un sudoku à installer sur l’écran d’accueil et à jouer hors ligne.',
+    whatsNew:'Nouveautés', verLabel:'Version {v}', versionLine:'RYK SUDOKU version {v}',
+    changes:[
+      ['1.2','Ajout des boutons Installer l’app et Partager. Le mode d’emploi affiche désormais la version et les nouveautés.'],
+      ['1.1','Ajout d’un feu d’artifice de célébration, de 7 langues et d’un mode d’emploi dans chaque langue. Le temps se met en pause quand vous changez d’application, et le message après une grille résolue avec des indices est plus clair.'],
+      ['1.0','Première version : quatre niveaux, notes, indices, annuler et effacer, records par niveau, reprise de la partie et jeu hors ligne.'],
+    ],
     helpDoc:[
       {h:'À propos du jeu', p:'RYK SUDOKU est un sudoku avec niveaux de difficulté, records de temps, notes et indices. Chaque grille n’a qu’une seule solution et, une fois ouvert, le jeu fonctionne aussi sans connexion internet.'},
       {h:'Règles', p:'Remplissez toutes les cases vides pour que chaque ligne, colonne et bloc de 3×3 contienne une seule fois les chiffres de 1 à 9. Une fois la grille terminée, un feu d’artifice célèbre votre réussite.'},
@@ -477,6 +583,7 @@ const I18N = {
         ['↺ Annuler · ⌫ Effacer','Annule votre dernière saisie ou vide la case sélectionnée.'],
         ['Cases vertes','Lorsqu’une ligne, une colonne ou un bloc est correctement rempli de 1 à 9, ses cases passent au vert.'],
         ['Raccourcis clavier','1–9 pour saisir, Retour arrière pour effacer, flèches pour se déplacer, H pour un indice, N pour les notes.'],
+        ['📲 Installer l’app · 📤 Partager','Installez le jeu sous forme d’icône sur l’écran d’accueil ou envoyez le lien par message. Le bouton d’installation est masqué si le jeu fonctionne déjà comme une app.'],
       ]},
       {h:'Records et sauvegarde', items:[
         ['Records','Affiche le nombre de grilles résolues et les temps le plus rapide et le plus lent de chaque niveau. Les grilles résolues avec des indices ne comptent que dans le nombre de grilles résolues.'],
@@ -485,7 +592,7 @@ const I18N = {
         ['Perte des records','Ils disparaissent si vous supprimez l’application, effacez les données du site ou utilisez la navigation privée. Sur iPhone, les données peuvent être effacées si l’application n’est pas ouverte pendant plusieurs semaines.'],
         ['Langue','Modifiable à tout moment depuis le menu en haut de l’écran. Votre grille et vos records sont conservés.'],
       ]},
-      {h:'Installation', p:'Vous pouvez aussi jouer directement dans votre navigateur, sans rien installer.', items:[
+      {h:'Installation', p:'Le plus simple est de toucher le bouton 📲 Installer l’app sous la grille. Pour l’installer vous-même, suivez les étapes ci-dessous. Vous pouvez aussi jouer directement dans votre navigateur.', items:[
         ['iPhone · iPad','Ouvrez l’adresse du jeu dans Safari, puis touchez Partager → Sur l’écran d’accueil → Ajouter.'],
         ['Android','Ouvrez l’adresse du jeu dans Chrome, puis touchez le menu ⋮ → Installer l’application (ou Ajouter à l’écran d’accueil) → Installer.'],
         ['PC','Ouvrez l’adresse du jeu dans Chrome ou Edge, puis cliquez sur l’icône d’installation à droite de la barre d’adresse → Installer.'],
@@ -505,6 +612,20 @@ const I18N = {
     records:'Rekorde', total:'Gesamt: {n}', colDiff:'Stufe', colSolved:'Gelöst', colBest:'Schnellste', colWorst:'Langsamste',
     reset:'Alle Rekorde löschen', resetConfirm:'Alle gespeicherten Rekorde löschen? Das kann nicht rückgängig gemacht werden.',
     help:'Anleitung', close:'Schließen', language:'Sprache',
+    install:'App installieren', share:'Teilen', installTitle:'Als App installieren',
+    installIntro:'Auf dem Startbildschirm installiert, startet das Spiel mit einem Tippen und funktioniert ohne Internetverbindung.',
+    installThis:'Dieses Gerät', installOther:'Andere Geräte',
+    inApp:'Wenn du die Seite in einer Messenger-App geöffnet hast, öffne sie zuerst über deren Menü in Safari oder Chrome.',
+    installDone:'Installiert. Starte das Spiel über das Symbol auf dem Startbildschirm.',
+    copied:'Link zum Spiel kopiert. Füge ihn in eine Nachricht ein, um ihn zu senden.',
+    shareTitle:'Mit Freunden teilen', shareManual:'Kopiere den Link unten und sende ihn.',
+    shareText:'RYK SUDOKU — ein Sudoku, das du auf dem Startbildschirm installieren und offline spielen kannst.',
+    whatsNew:'Neuigkeiten', verLabel:'Version {v}', versionLine:'RYK SUDOKU Version {v}',
+    changes:[
+      ['1.2','Neue Schaltflächen „App installieren“ und „Teilen“. Die Anleitung zeigt jetzt die Version und die Neuigkeiten.'],
+      ['1.1','Neu: Feuerwerk zur Feier, 7 Sprachen und eine Anleitung in jeder Sprache. Die Zeit pausiert beim Wechsel in eine andere App, und die Meldung nach einem mit Hinweisen gelösten Rätsel ist klarer.'],
+      ['1.0','Erste Version: vier Schwierigkeitsstufen, Notizen, Hinweise, Zurück und Löschen, Rekorde je Stufe, Weiterspielen und Offline-Spiel.'],
+    ],
     helpDoc:[
       {h:'Über das Spiel', p:'RYK SUDOKU ist ein Sudoku mit Schwierigkeitsstufen, Zeitrekorden, Notizen und Hinweisen. Jedes Rätsel hat genau eine Lösung, und einmal geöffnet funktioniert das Spiel auch ohne Internetverbindung.'},
       {h:'Regeln', p:'Fülle alle leeren Felder so aus, dass jede Zeile, jede Spalte und jeder 3×3-Block die Zahlen 1 bis 9 genau einmal enthält. Ist das Rätsel gelöst, feiert ein Feuerwerk deinen Erfolg.'},
@@ -517,6 +638,7 @@ const I18N = {
         ['↺ Zurück · ⌫ Löschen','Macht die letzte Eingabe rückgängig oder leert das gewählte Feld.'],
         ['Grüne Felder','Ist eine Zeile, Spalte oder ein Block korrekt mit 1 bis 9 gefüllt, werden die Felder grün.'],
         ['Tastenkürzel','1–9 zum Eingeben, Rücktaste zum Löschen, Pfeiltasten zum Bewegen, H für Hinweis, N für Notizen.'],
+        ['📲 App installieren · 📤 Teilen','Installiere das Spiel als Symbol auf dem Startbildschirm oder sende den Link per Nachricht. Läuft das Spiel bereits als App, wird die Installationsschaltfläche ausgeblendet.'],
       ]},
       {h:'Rekorde und Speichern', items:[
         ['Rekorde','Zeigt die Anzahl gelöster Rätsel sowie die schnellste und langsamste Zeit je Stufe. Mit Hinweisen gelöste Rätsel zählen nur bei der Anzahl.'],
@@ -525,7 +647,7 @@ const I18N = {
         ['Wann Rekorde verloren gehen','Beim Löschen der App oder der Websitedaten sowie beim privaten Surfen. Auf dem iPhone können Daten gelöscht werden, wenn die App mehrere Wochen nicht geöffnet wird.'],
         ['Sprache','Jederzeit über das Menü oben änderbar. Dein Rätsel und deine Rekorde bleiben erhalten.'],
       ]},
-      {h:'Installation', p:'Du kannst auch ohne Installation direkt im Browser spielen.', items:[
+      {h:'Installation', p:'Am einfachsten tippst du unter dem Spielfeld auf 📲 App installieren. Zur manuellen Installation folge den Schritten unten. Du kannst auch direkt im Browser spielen.', items:[
         ['iPhone · iPad','Öffne die Adresse des Spiels in Safari und tippe auf Teilen → Zum Home-Bildschirm → Hinzufügen.'],
         ['Android','Öffne die Adresse des Spiels in Chrome und tippe auf das Menü ⋮ → App installieren (oder Zum Startbildschirm hinzufügen) → Installieren.'],
         ['PC','Öffne die Adresse des Spiels in Chrome oder Edge und klicke rechts in der Adressleiste auf das Installationssymbol → Installieren.'],
@@ -534,6 +656,8 @@ const I18N = {
   },
 };
 const LANG_KEY = 'ryk-sudoku:lang';
+const APP_VERSION = '1.2';
+const SHARE_URL = 'https://arnold-rok.github.io/Arnold-SUDOKU/';
 function detectLang(){
   try{ const saved=localStorage.getItem(LANG_KEY); if(saved&&I18N[saved]) return saved; }catch(e){}
   const prefs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||'en'];
@@ -961,22 +1085,51 @@ LANGS.forEach(l=>{
   const o=document.createElement('option');
   o.value=l.code; o.textContent=l.name; langSel.appendChild(o);
 });
+let sheetMode='help';
+function addH(body,text){ const h=document.createElement('h3'); h.textContent=text; body.appendChild(h); }
+function addP(body,text,cls){ const p=document.createElement('p'); p.textContent=text; if(cls) p.className=cls; body.appendChild(p); return p; }
+function addDl(body,items){
+  const dl=document.createElement('dl');
+  items.forEach(([lead,text])=>{
+    const dt=document.createElement('dt'); dt.textContent=lead;
+    const dd=document.createElement('dd'); dd.textContent=text;
+    dl.append(dt,dd);
+  });
+  body.appendChild(dl);
+}
+const UA=navigator.userAgent||'';
+const IS_IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_ANDROID=/Android/i.test(UA);
+const IN_APP=/KAKAOTALK|NAVER\(inapp|DaumApps|Line\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(UA);
 function renderHelp(){
   const body=document.getElementById('helpBody');
   body.textContent='';
+  if(sheetMode==='install'){
+    document.getElementById('helpTitle').textContent=t('installTitle');
+    addP(body,t('installIntro'));
+    if(IN_APP) addP(body,t('inApp'),'note');
+    const items=t('helpDoc').find(sec=>sec.items&&sec.items.length===3&&sec.p).items;
+    const mine=IS_IOS?0:(IS_ANDROID?1:2);
+    addH(body,t('installThis')); addDl(body,[items[mine]]);
+    addH(body,t('installOther')); addDl(body,items.filter((_,i)=>i!==mine));
+    return;
+  }
+  if(sheetMode==='share'){
+    document.getElementById('helpTitle').textContent=t('shareTitle');
+    addP(body,t('shareManual'));
+    addP(body,SHARE_URL,'url');
+    addP(body,t('shareText'));
+    return;
+  }
+  document.getElementById('helpTitle').textContent=t('help');
   t('helpDoc').forEach(sec=>{
-    const h=document.createElement('h3'); h.textContent=sec.h; body.appendChild(h);
-    if(sec.p){ const p=document.createElement('p'); p.textContent=sec.p; body.appendChild(p); }
-    if(sec.items){
-      const dl=document.createElement('dl');
-      sec.items.forEach(([lead,text])=>{
-        const dt=document.createElement('dt'); dt.textContent=lead;
-        const dd=document.createElement('dd'); dd.textContent=text;
-        dl.append(dt,dd);
-      });
-      body.appendChild(dl);
-    }
+    addH(body,sec.h);
+    if(sec.p) addP(body,sec.p);
+    if(sec.items) addDl(body,sec.items);
   });
+  addH(body,t('whatsNew'));
+  addDl(body,t('changes').map(([v,text])=>[t('verLabel',{v}),text]));
+  addP(body,t('versionLine',{v:APP_VERSION}),'ver');
 }
 function applyLang(){
   const meta=LANGS.find(l=>l.code===lang);
@@ -984,7 +1137,7 @@ function applyLang(){
   langSel.value=lang;
   langSel.setAttribute('aria-label',t('language'));
   const set=(id,key)=>{ document.getElementById(id).textContent=t(key); };
-  set('helpBtn','help'); set('helpTitle','help'); set('helpClose','close');
+  set('helpBtn','help'); set('helpClose','close');
   set('pausedText','paused'); set('resume','resumeLong'); set('again','again');
   set('loadCover','loading'); set('newGame','newPuzzle'); set('recTitle','records');
   set('colDiff','colDiff'); set('colSolved','colSolved'); set('colBest','colBest'); set('colWorst','colWorst');
@@ -992,6 +1145,8 @@ function applyLang(){
   document.querySelector('#noteBtn .tx').textContent=t('note');
   document.querySelector('#undoBtn .tx').textContent=t('undo');
   document.querySelector('#eraseBtn .tx').textContent=t('erase');
+  document.querySelector('#installBtn .tx').textContent=t('install');
+  document.querySelector('#shareBtn .tx').textContent=t('share');
   document.querySelectorAll('.diff').forEach(b=>{ b.textContent=t(b.dataset.key); });
   renderHelp();
   render();
@@ -1002,7 +1157,9 @@ langSel.addEventListener('change',()=>{
   applyLang();
 });
 const helpModal=document.getElementById('helpModal');
-function openHelp(){
+function openSheet(mode){
+  sheetMode=mode;
+  renderHelp();
   S.helpOpen=true;
   helpModal.classList.remove('hidden');
   document.body.classList.add('noscroll');
@@ -1013,9 +1170,39 @@ function closeHelp(){
   S.helpOpen=false;
   helpModal.classList.add('hidden');
   document.body.classList.remove('noscroll');
-  document.getElementById('helpBtn').focus();
+  (document.getElementById(sheetMode==='help'?'helpBtn':sheetMode==='install'?'installBtn':'shareBtn')).focus();
 }
-document.getElementById('helpBtn').addEventListener('click',openHelp);
+
+/* ---------------- install + share ---------------- */
+let installPrompt=null;
+const installBtn=document.getElementById('installBtn');
+function isStandalone(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+}
+function updateInstallBtn(){ installBtn.classList.toggle('hidden',isStandalone()); }
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installPrompt=e; });
+window.addEventListener('appinstalled',()=>{ installPrompt=null; say('installDone'); });
+installBtn.addEventListener('click',async()=>{
+  if(installPrompt){
+    const ev=installPrompt; installPrompt=null;
+    try{ await ev.prompt(); await ev.userChoice; }catch(e){ openSheet('install'); }
+    return;
+  }
+  openSheet('install');
+});
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+  const text=t('shareText');
+  if(navigator.share){
+    try{ await navigator.share({title:'RYK SUDOKU',text,url:SHARE_URL}); return; }
+    catch(e){ if(e&&e.name==='AbortError') return; }
+  }
+  try{
+    await navigator.clipboard.writeText(text+'\n'+SHARE_URL);
+    say('copied');
+  }catch(e){ openSheet('share'); }
+});
+updateInstallBtn();
+document.getElementById('helpBtn').addEventListener('click',()=>openSheet('help'));
 document.getElementById('helpClose').addEventListener('click',closeHelp);
 helpModal.addEventListener('click',e=>{ if(e.target===helpModal) closeHelp(); });
 

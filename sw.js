@@ -1,4 +1,4 @@
-const CACHE = 'ryk-sudoku-v4';
+const CACHE = 'ryk-sudoku-v5';
 const ASSETS = [
   './',
   './index.html',
